@@ -1,0 +1,24 @@
+from flask import request, redirect, url_for, flash, render_template
+
+@app.route('/edit_key/<key_name>', methods=['GET', 'POST'])
+def edit_key(key_name):
+    keys = read_keys()
+    key = next((k for k in keys if k['name'] == key_name), None)
+
+    if not key:
+        flash('Key not found.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    if request.method == 'POST':
+        # Update key fields from form data
+        key['value'] = request.form.get('key_value')
+        key['description'] = request.form.get('key_description')
+
+        # Save all keys back to the JSON file
+        write_keys(keys)
+
+        flash('Key updated successfully', 'success')
+        return redirect(url_for('dashboard'))
+
+    # Render edit form with existing data on GET
+    return render_template('edit_key.html', key=key)
